@@ -1,8 +1,8 @@
 # Rota’s Basis Conjecture with Few Extra Parallel Classes
 
-**Cosecant AI · Private Lean development · paper v0.1.0 · 22 December 2026**
+**Cosecant AI · Private manuscript revision after v0.1.0 · 22 December 2026**
 
-[Read the PDF](paper/rota_small_excess.pdf) · [LaTeX](paper/rota_small_excess.tex) · [Proof review](REVIEW.md) · [Lean](RotaSmallExcess/Full.lean) · [Check results](VERIFICATION.md)
+[Read the PDF](paper/rota_small_excess.pdf) · [LaTeX](paper/rota_small_excess.tex) · [Proof review](REVIEW.md) · [Novelty review](NOVELTY.md) · [Lean](RotaSmallExcess/Full.lean) · [Check results](VERIFICATION.md)
 
 For sufficiently large rank n, the manuscript gives a full basis grid when the n prescribed bases together meet at most 1.02n parallel classes. Each occurrence stays in its input row. There is no explicit minimum rank.
 
@@ -10,7 +10,7 @@ The Cosecant study supplied the exceptional-label placement method and the 0.08%
 
 ## What is verified
 
-**Theorem 1.1 is verified end to end.** [`rotaSmallExcess`](RotaSmallExcess/Full.lean) proves the 2% result for all sufficiently large ranks. Its only axioms are Lean’s standard `propext`, `Classical.choice` and `Quot.sound`. The previously released v0.1.0 paper describes the earlier partial formalization.
+**Theorem 1.1 is verified end to end.** [`rotaSmallExcess`](RotaSmallExcess/Full.lean) proves the 2% result for all sufficiently large ranks. Its only axioms are Lean’s standard `propext`, `Classical.choice` and `Quot.sound`. The revised paper explains the full verification, including the graph input.
 
 The theorem gives a single starting rank N for all matroids on arbitrary ground types. For n ≥ N it takes an arbitrary rank-n matroid M and n input bases. It counts the distinct singleton closures among used elements, which represent parallel classes since a basis contains no loops. The bound is 50 times the count ≤ 51n. It produces an n × n array. Every row lists its input basis without repetition. Every column lists a basis of M without repetition. No explicit minimum rank is computed.
 
@@ -23,19 +23,19 @@ The theorem gives a single starting rank N for all matroids on arbitrary ground 
 | Completion | [Grid](RotaSmallExcess/Grid.lean) and [Triangles](RotaSmallExcess/Triangles.lean) build the residual graph, establish local balance, eliminate surplus rows and columns using matchings, and combine all triangles into a full grid. |
 | Triangle theorem and final statement | [Adapter](RotaSmallExcess/Adapter.lean) constructs a simple tripartite graph on the active vertices and turns its triangle decomposition into incidence counts. [Statements](RotaSmallExcess/Statements.lean) and [Full](RotaSmallExcess/Full.lean) combine the proofs for arbitrary input bases as sets. |
 
-The [vendored libraries](vendor/README.md) supply the graph theorem. The Lean proof uses the stronger fractional result of [Allsop, Bowtell, Lesgourgues and Petrova](https://arxiv.org/abs/2609.37877) and the [Barber et al. transfer](https://arxiv.org/abs/1603.01043), via [Juan Pablo Traverso Gianini’s Lean formalization](https://github.com/jtraverso/triangle-decompositions-tripartite). The [vendored proof](vendor/BKLOT/Thm11.lean) of `BKLOT.cor16_ablp` gives an exact decomposition for sufficiently large graphs with minimum partite degree ratio above 769/1000 − 1/20000 by any fixed positive amount. Choosing the slack to reach 801/1000 supplies the input in [Triangles](RotaSmallExcess/Triangles.lean). There is no assumption of the external theorem in `rotaSmallExcess`. This path bypasses the He–Cheng fractional argument cited in the manuscript.
+The [vendored libraries](vendor/README.md) supply the graph theorem. The Lean proof uses the stronger fractional result of [Allsop, Bowtell, Lesgourgues and Petrova](https://arxiv.org/abs/2609.37877) and the [Barber et al. transfer](https://arxiv.org/abs/1603.01043), via [Juan Pablo Traverso Gianini’s Lean formalization](https://github.com/jtraverso/triangle-decompositions-tripartite). The [vendored proof](vendor/BKLOT/Thm11.lean) of `BKLOT.cor16_ablp` gives an exact decomposition for sufficiently large graphs with minimum partite degree ratio above 769/1000 − 1/20000 by any fixed positive amount. Choosing the slack to reach 801/1000 supplies the input in [Triangles](RotaSmallExcess/Triangles.lean). There is no assumption of the external theorem in `rotaSmallExcess`. The paper also explains how the He–Cheng fractional theorem would provide an alternative route.
 
-### Differences from the manuscript
+### Details of the formal proof
 
 The Lean proof minimizes the sum of squared basis weights. An exchange preserves the sum of the two changed weights and makes both strictly smaller than the larger of their two old weights, which strictly decreases this potential.
 
-Slot assignment uses pairs of slots in place of the dyadic rounding argument. After odd slot d, each exceptional label of frequency m ≥ max(8, 2(d+1)) requests two distinct columns for slots d+1 and d+2. Each has at least m−d remaining columns. Give each request weight 2/m. The total available weight per request is at least one, and the column load bound of 1/4 keeps total incoming weight at most one. Hall gives the two slots in a single matching. For any slot e ≥ 1, the tags and all exceptional labels with m ≥ max(8, 2e) collectively use at most ⌊e/2⌋+1 positions through e in each column. Fewer than e/2 other exceptional labels with m ≥ 8 can occur there, by the same load bound. Hence at most e requests have slot at most e, which suffices for list colouring.
+Slot assignment in the paper and Lean uses pairs of slots. After odd slot d, each exceptional label of frequency m ≥ max(8, 2(d+1)) requests two distinct columns for slots d+1 and d+2. Each has at least m−d remaining columns. Give each request weight 2/m. The total available weight per request is at least one, and the column load bound of 1/4 keeps total incoming weight at most one. Hall gives the two slots in a single matching. For any slot e ≥ 1, the tags and all exceptional labels with m ≥ max(8, 2e) collectively use at most ⌊e/2⌋+1 positions through e in each column. Fewer than e/2 other exceptional labels with m ≥ 8 can occur there, by the same load bound. Hence at most e requests have slot at most e, which suffices for list colouring.
 
 The [rounding lemma](RotaSmallExcess/Rounding.lean) from the paper is also verified separately. It treats each edge as an item to allocate to one endpoint. Allocation at the left endpoint pays for an unselected edge, and allocation at the right pays for a selected edge. The proof then trims the selection to the exact left demands.
 
 The [general frequency test](RotaSmallExcess/FrequencyTest.lean) keeps all existing placements. The [general cutoff](RotaSmallExcess/Cutoff.lean) sums a decreasing affine function at integer endpoints. Its 1% and 0.08% specializations feed the [two placement-only proofs](RotaSmallExcess/Routes.lean), with required graph densities 81% and 96.001% respectively. These prove `onePercent` and `eightBasisPoints` independently of the 2% cutoff. Both use the same formalized transfer theorem. [Frequency](RotaSmallExcess/Frequency.lean) proves the Section 5 implication from the low-frequency count to the 2% hypothesis, applied by `frequencyCriterion`. Literature and novelty claims are outside the formal proof.
 
-An additional [Python diagnostic](paper/check_cutoffs.py) tests 100,077 cutoff cases across the three routes and 90,117 dyadic slot inequalities. The finite tests are a way to find errors. They give no guarantee beyond the tested cases.
+An additional [Python diagnostic](paper/check_cutoffs.py) tests 100,077 cutoff cases across the three routes and 90,117 dyadic slot inequalities from the earlier draft. The finite tests are a way to find errors. They give no guarantee beyond the tested cases.
 
 ## Reproduce the checks
 
@@ -59,8 +59,8 @@ The recorded results are in [VERIFICATION.md](VERIFICATION.md). The audit covers
 
 ## Review status
 
-- **Done.** Manuscript, internal proof and literature review, executable diagnostics, full Lean proof of the main result and axiom audit.
-- **Current.** The full proof is on the private development branch. The release remains unchanged. Independent review should start with the unrestricted placement lemma and then check that the column targets remain fixed during the matching extension.
-- **Remaining.** Reconcile the paper with the Lean proof route before a new release, verify novelty and every citation against current sources, obtain human mathematical review, and confirm contributors, authorship and distribution terms before any public submission.
+- **Done.** Internal review, finite diagnostics, end-to-end Lean verification of Theorem 1.1, both placement-only corollaries and the frequency implication, revised manuscript and PDF, and [literature comparison](NOVELTY.md) dated 22 December 2026.
+- **Current.** Private `manuscript-review` branch based on verified commit `3995924`. The 2% result extends a known linear allowance. The paper describes the paired slots and the formalized graph input. The v0.1.0 release is unchanged.
+- **Remaining.** Review the exceptional-label placement and check that each extension preserves the column targets. Obtain independent human review of the mathematics and priority, then confirm citations, contributors, authorship and distribution terms before submission.
 
 The arguments originated in Cosecant AI research. OpenAI Codex assisted with mathematical review, writing, computation and Lean proofs. The paper describes the provenance in more detail. This repository and paper remain private. The third-party proofs in `vendor/` retain their own licenses.

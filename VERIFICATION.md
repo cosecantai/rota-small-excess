@@ -1,6 +1,6 @@
-# Verification record · private Lean development
+# Verification record · private manuscript revision
 
-[Paper](paper/rota_small_excess.pdf) · [Coverage by theorem](README.md#what-is-verified) · [Review](REVIEW.md)
+[Paper](paper/rota_small_excess.pdf) · [Coverage by theorem](README.md#what-is-verified) · [Review](REVIEW.md) · [Literature comparison](NOVELTY.md)
 
 Lean 4.36.0 and Mathlib v4.36.0, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. A local build succeeded. The checks below refer only to the listed declarations. A conditional theorem can have a clean axiom report while still requiring mathematical hypotheses.
 
@@ -12,7 +12,7 @@ The [kernel replay](scripts/Replay.lean) succeeded for all 184 modules, includin
 
 ## Lean output
 
-Run `lake build` and then `lake env lean Audit.lean`. The conclusion [`rotaSmallExcess`](RotaSmallExcess/Full.lean) has no unproved graph, placement, or other mathematical premises. [Audit.lean](Audit.lean) also type-checks it against an independently stated goal in terms of Mathlib’s `Matroid`, finite sets of rows and singleton closures. The `#print axioms` checks include the graph theorem `BKLOT.cor16_ablp` and the public theorems in `RotaSmallExcess/`. The external source tree may emit linter or deprecation warnings on Lean 4.36.0. See the [proof map](README.md#what-is-verified) for differences from the written argument.
+Run `lake build` and then `lake env lean Audit.lean`. The conclusion [`rotaSmallExcess`](RotaSmallExcess/Full.lean) has no unproved graph, placement, or other mathematical premises. [Audit.lean](Audit.lean) also type-checks it against an independently stated goal in terms of Mathlib’s `Matroid`, finite sets of rows and singleton closures. The `#print axioms` checks include the graph theorem `BKLOT.cor16_ablp` and the public theorems in `RotaSmallExcess/`. The external source tree may emit linter or deprecation warnings on Lean 4.36.0. See the [proof map](README.md#what-is-verified) for the construction and its use in the revised paper.
 
 ```text
 'RotaSmallExcess.Adapter.convertThreshold' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -113,4 +113,6 @@ q <= n/1250: 3752 cases
 Dyadic slot bound: 90117 cases
 ```
 
-See the [technical review](REVIEW.md) for the design and limits of these checks. The manuscript and Lean code cover different parts of the argument.
+The dyadic diagnostic covers an earlier draft. The paired-slot proof used in the current paper is verified in Lean.
+
+See the [technical review](REVIEW.md) for the design and limits of these checks. The revised manuscript uses the proof sources from `3995924` without changes to the Lean project. The audit checks the stated formal results. It does not assess historical priority, every illustrative example or the prose of the manuscript.

@@ -50,7 +50,9 @@ multiplicities, while retaining a compatible choice of target column bases.
 A weighted basis exchange and a list edge colouring give this placement.
 Ordering the classes by frequency then allows us to place further classes
 by matchings and to complete the grid by a dense triangle decomposition.
-We also give a proof at $1.0008n$ using an earlier decomposition threshold.
+Two placement-only versions work at $1.01n$ and $1.0008n$ with different
+degree requirements. The main theorem and both versions are formalized
+in Lean 4, including the graph decomposition input.
 
 \section{The result}
 Rota's basis conjecture \cite{HR} asks whether $n$ given bases
@@ -80,7 +82,7 @@ $n-o(n)$ disjoint transversal bases. For a ground set of size $n+q$,
 McGuinness \cite{McG} obtained at least $n-q^3$ such bases. Lin
 \cite[Theorem~1.1]{Lin} proved the exact conclusion for all sufficiently
 large $n$ and $q\le 10^{-6}n$. Thus a positive linear allowance was
-already known. Here the new ingredient is a deterministic way to place
+already known. Our argument gives a deterministic way to place
 arbitrary exceptional labels, including those appearing only once.
 The numerical improvement concerns the permitted excess $q$, with no
 claim about the first rank at which the bound applies. We compare with
@@ -96,15 +98,15 @@ matching is trivial, two singletons in the same row might both be
 requested by the same column. The choice of targets matters.
 
 \paragraph{Proof strategy.}
-As in Lin \cite{Lin}, we choose target bases and use a triangle decomposition
-to complete the array. For the first stage Lin reserves columns and uses
-a probabilistic permutation argument. We control a reciprocal weight in
-each column, order its requests in blocks, and colour the requests by
-their input rows. Once the least frequent $\lfloor n/16\rfloor$ labels
-have been placed, every further label is frequent enough for an ordinary
-matching. We choose when to stop by summing deficits in decreasing order.
-The remaining graph can have unequal part sizes, so we also give the
-reduction to equal parts and track individual degrees throughout.
+Lin \cite{Lin} chooses column bases, balances reciprocal weights using
+weighted equitability \cite[Theorem~1]{BLRT}, and completes the array
+by a triangle decomposition. We share these ideas. For the infrequent
+labels Lin reserves columns and uses a probabilistic permutation argument.
+Here a direct exchange bound suffices for balance. We assign paired slots
+and use list colouring to place any $\lfloor n/16\rfloor$ chosen labels.
+After placing the least frequent ones, we extend the same targets by
+matchings. A sum of deficits determines when to stop. We then reduce
+the remaining graph to equal parts while tracking individual degrees.
 
 \section{Placing arbitrary exceptional labels}\label{sec:place}
 
@@ -117,7 +119,8 @@ precisely $C_j\cap X$, each indicated label appearing once.
 \end{lemma}
 
 The freedom to choose the $C_j$ is essential to the argument.
-We first record two elementary facts for finite bipartite graphs.
+We record a rounding fact and a list-colouring lemma for finite bipartite
+graphs. Only the latter is needed once slots are assigned in pairs.
 
 \begin{lemma}[Rounding]\label{lem:round}
 Suppose edges carry real values in $[0,1]$, with prescribed integer sums
@@ -125,15 +128,15 @@ at the left vertices and integer upper bounds on the sums at the right
 vertices. There is a zero-one assignment satisfying the same constraints.
 \end{lemma}
 \begin{proof}
-Keep just the edges with strictly fractional values. On any cycle increase
-and decrease the values alternately until some value reaches zero or one.
-The cycle is even, so every sum stays fixed. If the remaining graph is
-a nonempty forest, take a longest path in a component with an edge. Both
-ends are on the right, since a left vertex cannot have exactly one
-fractional incident value. At either endpoint even an increase of the
-fractional value to one is allowed, by integrality of the bound and of
-the other values there. The same alternating change along the path
-therefore works. Each step decreases the number of fractional edges.
+Give a left vertex $x$ capacity $\deg(x)-d_x$, where $d_x$ is its
+prescribed sum. Give each right vertex its stated capacity. Allocate
+each edge of value $w$ fractionally to its two endpoints, with $1-w$
+on the left and $w$ on the right. For any set of edges, the capacities
+of their incident vertices sum to at least the number of those edges.
+Replace each vertex by as many copies as its capacity. Hall's theorem
+matches the edges to distinct incident copies. Select the edges matched
+on the right. At least $d_x$ selected edges meet each $x$, and all
+right capacities hold. Discard the surplus at each left vertex.
 \end{proof}
 
 \begin{lemma}[Colouring by preferences]\label{lem:colour}
@@ -188,8 +191,8 @@ Each label in $X$ contributes at most one in total, strictly less for
 a tagged label. The mean weight $\mu$ per basis in any partition is at
 most $|X|/n\le 1/16$, strictly less if a tag exists.
 
-Choose a partition into $n$ bases minimizing the decreasing list of
-basis weights lexicographically. Such a partition exists by finiteness.
+Choose a partition into $n$ bases minimizing the sum of the squares of
+the basis weights. Such a partition exists by finiteness.
 For every basis $A$ in this partition,
 \begin{equation}\label{eq:balance}
   w(A)\le 2\mu+1/8\le 1/4 .
@@ -200,7 +203,9 @@ above $w(B)$. Then
 $w(B)<w(F)\le w(B)+1/8$. Exchange $F$ with a subset $G$ of $B$.
 The weight of $A$ strictly decreases because $w(G)\le w(B)<w(F)$.
 The new weight of $B$ is at most $2w(B)+1/8<w(A)$. Both new weights
-are below the former weight of $A$, contradicting minimality. If any tag
+are below the former weight of $A$. Their sum is unchanged, so
+the absolute difference decreases. The identity
+$2(a^2+b^2)=(a+b)^2+(a-b)^2$ contradicts minimality. If any tag
 exists the upper bound in \eqref{eq:balance} is strict at $1/4$.
 Consequently there is at most one tag in each basis.
 
@@ -208,8 +213,8 @@ Consequently there is at most one tag in each basis.
 \noindent\textit{Reserving one first edge per column.}
 Index these bases by columns. Join each $x\in Y$ to the $m_x$ columns
 containing it. Placing value $1/m_x$ on each of these edges gives sum
-one at $x$ and sum at most $1/4$ at each column. Apply Lemma~\ref{lem:round}
-with upper bound one at each column. This selects a representative
+one at $x$ and sum at most $1/4$ at each column. Summing over any set of
+labels gives Hall's condition, so we can select a representative
 column for each $x\in Y$, all distinct.
 
 Move each tag in a representative column to a different untagged,
@@ -242,28 +247,33 @@ $1,\ldots,m_x$. At each column we will order its edges so that
 \end{equation}
 For $x\in X\setminus Y$ number the edges arbitrarily. Give the
 representative edge of each $x\in Y$ slot one. Each column has at most
-one tag or representative edge in total. Put that edge first, if present.
+one tag or representative edge in total.
 
-For $u=2,4,8,\ldots$ up to $n$, assign the slots in $[u,2u-1]$ still
-needed at each $x\in Y$. If $m=m_x\ge u$, exactly $m-u+1$ of its edges
-are unnumbered and this block needs $s_x=\min\{u,m-u+1\}$ of them.
-Put value $s_x/(m-u+1)$ on each unnumbered edge at $x$.
-This is at most $(2u-1)/m$. For $m\le 2u-1$ the bound is at least one,
-and otherwise the inequality follows from
-\[
- (2u-1)(m-u+1)-um=(u-1)(m-2u+1)\ge0.
-\]
-By \eqref{eq:load} the total demand at column $j$ is at most
-$(2u-1)L_j\le(2u-1)/4<u/2$. Apply Lemma~\ref{lem:round} with integer
-column capacity $u/2$ and label demands $s_x$. Assign the chosen
-edges at each label to its slots in this block in any order. Subsequent
-blocks use only the remaining edges.
+Proceed through odd $d=1,3,5,\ldots$ with $d<n$. In round $d$,
+each $x\in Y$ with $m_x\ge 2(d+1)$ requests two columns for the
+slots $d+1,d+2$. It was active in every earlier round, so exactly
+$d$ slots at $x$ are already filled. The two requests are distinct
+vertices of a bipartite graph, each joined to all $m_x-d$ still
+available columns at $x$. Put weight $2/m_x$ on each such edge.
+Each request sends weight at least one, and each column receives
+weight at most $4L_j\le1$ by \eqref{eq:load}. Thus every set of
+requests has at least as many neighbours as members. Match the
+requests into distinct columns by Hall's theorem. This fixes two
+more slots per active label and uses any column at most once in the
+round. After all rounds fill unassigned slots at each label arbitrarily.
 
-At a column, order the edges after the reserved first edge, if any, by
-increasing block, breaking ties arbitrarily. Through block $u=2^a$ there
-are at most $1+\sum_{i=1}^a2^{i-1}=u$ edges there. Every slot in this
-block is at least $u$, proving \eqref{eq:order} even for a truncated
-last block.
+Order the requests in each column by increasing slot, breaking ties
+arbitrarily. Fix an integer $e\ge1$. Among edges with slot at most $e$,
+count first the tags and the edges of labels $x\in Y$ with $m_x\ge2e$.
+Apart from the single possible tag or representative, each such edge
+came from a round with $d+1\le e$. Indeed, its label was active in
+every round needed to reach slot $e$. There are at most
+$\lfloor e/2\rfloor$ such rounds. Every other edge counted comes from
+a label in $Y$ with $m_x<2e$ and contributes more than $1/(2e)$
+to $L_j$. There are fewer than $e/2$ of these by \eqref{eq:load}.
+Thus the total is at most
+$1+\lfloor e/2\rfloor+\lceil e/2\rceil-1=e$.
+This proves \eqref{eq:order} for every edge, including ties.
 
 \medskip
 \noindent\textit{Recovering the input rows.}
@@ -325,20 +335,31 @@ locally balanced tripartite graph with three parts of size $N\ge\Nzero$
 and $\widehat\delta(G)\ge(1-\delta)N$ has an edge partition into triangles.
 
 \begin{proposition}\label{prop:external}
-For $0<\delta<1/5$, the assertion $\T(\delta)$ follows from
-He and Cheng \cite[Theorem~1.1]{HC} and Barber, K\"uhn, Lo, Osthus
-and Taylor \cite[Corollary~1.6]{BKLOT}. For $0<\delta<1/25$ it also
-follows directly from \cite[Theorem~1.2(i)]{BKLOT}.
+For $0<\delta<1/5$, the assertion $\T(\delta)$ holds.
+For $0<\delta<1/25$ the earlier exact bound of
+\cite[Theorem~1.2(i)]{BKLOT} already suffices.
 \end{proposition}
 \begin{proof}
-For three parts the divisibility hypothesis in both references is exactly
-local balance. He and Cheng give a fractional triangle decomposition at
-partite minimum degree at least $4N/5$. Hence the asymptotic fractional
-threshold $\widehat\delta^*_{K_3}$ of \cite{BKLOT} is at most $4/5$.
-Their Corollary~1.6 with $\varepsilon=1/5-\delta>0$ then supplies an
-exact decomposition. For the second assertion take
-$\varepsilon=1/25-\delta>0$ in the bound $(24/25+\varepsilon)N$ of their
-Theorem~1.2(i).
+For three parts, the divisibility condition in \cite{BKLOT} is precisely
+local balance. Allsop, Bowtell, Lesgourgues and Petrova
+\cite[Theorem~1.3]{ABLP} give fractional triangle decompositions at
+minimum partite degree $(0.769-\eta)N$ for some $\eta>0$.
+The Lean formalization \cite{Traverso} establishes this with
+$\eta=1/20000$. Thus the fractional threshold is at most $0.76895$.
+For $\delta<1/5$ the slack
+\[
+ \varepsilon=1-\delta-0.76895>0
+\]
+allows the fractional-to-exact transfer of Barber, K\"uhn, Lo, Osthus
+and Taylor \cite[Corollary~1.6]{BKLOT}. At $\delta=0.199$ the
+slack is $0.03205$. This is the route checked in Lean.
+
+Two comparisons explain the constants. The fractional degree bound
+$4N/5$ of He and Cheng \cite[Theorem~1.1]{HC} also suffices for the
+whole stated range, by the same transfer with slack $1/5-\delta$.
+For the smaller range in the second assertion take
+$\varepsilon=1/25-\delta$ in the exact bound
+$(24/25+\varepsilon)N$ of \cite[Theorem~1.2(i)]{BKLOT}.
 \end{proof}
 
 The graph below can have missing row--label and column--label incidences
@@ -479,7 +500,7 @@ suffices as the dense graph input.
 \end{corollary}
 \begin{proof}
 Choose $\delta=3999/100000<1/25$.
-For $0\le\alpha\le1/1250$, put $T=(\delta n-q)/(1+\delta)$.
+Put $\alpha=q/n\le1/1250$ and $T=(\delta n-q)/(1+\delta)$.
 For each integer $0\le t\le T$, the choice $k=q+t$ satisfies
 $k\le\delta(n-t)<n/16$. Thus Lemma~\ref{lem:placement} applies.
 If all these $t$ failed $d_{q+t+1}+t\le\delta(n-t)$, the same
@@ -523,82 +544,87 @@ hypotheses even at the bound in Corollary~\ref{cor:earlier}. The uniform
 matroid itself is easy by bipartite edge colouring.
 \end{example}
 
-The factor $20{,}000$ between $1/50$ and the coefficient in
-\cite[Theorem~1.1]{Lin} compares two stated sufficient conditions.
-It does not measure the limits of either proof method. For instance,
-changing the frequent-label threshold in Lin's proof to $0.97n$
-already permits $q\le 3\cdot10^{-6}n$. Indeed the deficit sum then
-leaves at most $10^{-4}n$ labels below the threshold. The estimates
-of \cite[Sections~2--3]{Lin} for their placement need only this count
-and the inclusion of all multiplicities below $100$ among those labels.
-With $h'$ denoting the new count, the residual part sizes are
-$n,n,n+q-h'$. Reducing to the smallest size requires at most
-$2\cdot10^{-4}n$ vertex removals in total. Throughout, all parts have
-size at most $1.000003n$ and every opposite degree is at least
-$0.9698n$. The neighbour sets at each removal have more than twice as
-many vertices as the maximum number of missing neighbours in an opposite
-part, so the same matching argument works. The final degree exceeds
-$0.965$ times the common part size, enough for \cite[Theorem~1.2(i)]{BKLOT}.
-Our placement lemma instead handles an arbitrary specified set of up to
-$\lfloor n/16\rfloor$ labels with no frequency restriction at all.
+The factor $20{,}000$ compares $1/50$ with the coefficient
+$10^{-6}$ in \cite[Theorem~1.1]{Lin}. It compares the stated excess
+bounds only. The frequency criterion in \cite[Theorem~1.2]{Lin}
+requires the separate comparison above. Our placement lemma
+allows any specified set of at most $\lfloor n/16\rfloor$ labels,
+regardless of their multiplicities. Neither comparison establishes an
+optimal constant.
 
 \appendix
 \section{Multiple symmetric exchange}\label{sec:exchange}
 
 For completeness, a short rank argument gives the exchange used in
-Lemma~\ref{lem:placement}. First suppose that two matroid ranks $r_1,r_2$
-on $V$ satisfy $r_1(S)+r_2(S)\ge|S|$ for every $S\subseteq V$.
-Then $V$ partitions into two sets independent for the respective ranks.
-Induct on $|V|$, the empty case being immediate.
-If a nonempty proper set $W$ attains equality, partition $W$ by induction.
-Each part attains its respective rank on $W$. On $V\setminus W$ contract
-$W$ in both matroids. The needed inequality follows by subtracting
-equality on $W$ from the inequality on $W\cup S$, since each contracted
-rank is $r_i(W\cup S)-r_i(W)$. A set independent in the contraction
-extends any basis of $W$ independently, so the two partitions combine.
-If no such $W$ exists, choose any $e\in V$. The singleton inequality
-makes $e$ a nonloop of at least one matroid. Contract $e$ in that
-matroid and delete it in the other. On each nonempty remaining subset
-the rank sum falls by at most one and had integral slack at least one.
-Induction and restoration of $e$ to the contracting part finish the proof.
+Lemma~\ref{lem:placement}. Distinguish the occurrences of two
+bases $A,B$, even at a common label, and let $\rho$ be rank after
+projection to labels. Prescribe that $A\setminus F$ go to the first
+part and $F$ to the second. Each occurrence of $B$ may go to either.
+Write $P_1,P_2$ for these two permission sets.
 
-Now let $A,B$ be disjoint bases in a matroid of rank function $r$.
-For $F\subseteq A$, use on $B$ the two ranks obtained by contracting
-$A\setminus F$ and $F$, respectively. On $S\subseteq B$ their sum is
+For $S\subseteq A\sqcup B$, the sets $S\cap P_1,S\cap P_2$ have
+union $S$ and intersection $S\cap B$. Submodularity gives
 \[
- r((A\setminus F)\cup S)+r(F\cup S)-|A|
- \ \ge\ r(A\cup S)+r(S)-|A|=|S|
+ \rho(S\cap P_1)+\rho(S\cap P_2)
+ \ge \rho(S)+\rho(S\cap B)
+ \ge |S\cap A|+|S\cap B|=|S|.
 \]
-by submodularity. Partition $B$ accordingly, calling the first part $G$.
-The two sets $(A\setminus F)\cup G$ and $(B\setminus G)\cup F$ are
-independent. Their combined size is $2|A|$, so both are bases.
+Delete permissions while preserving this inequality for every $S$,
+until none can be deleted. Every occurrence retains a permission by
+the singleton inequality. If $e$ retains two, deleting it from the
+first or second set separately gives witnesses $U,V$ containing $e$
+on which the respective inequalities fail. Add those two failed
+inequalities. The sum of their rank terms is at most $|U|+|V|-2$.
+By submodularity in each part it is at least the sum of the original
+rank terms for $U\cup V$ and $(U\cap V)\setminus\{e\}$, hence at least
+$|U|+|V|-1$. This contradiction proves uniqueness.
 
-\section*{Formal verification of selected steps}
-The accompanying Lean 4 project \texttt{RotaSmallExcess} proves the
-$2\%$ cutoff in Lemma~\ref{lem:cutoff} by integer summation
-(\texttt{twoPercentCutoff}), the tail estimate and the matching step
-for one further label. It also proves the matching criterion used
-during vertex removal at the $2\%$ parameters. These lemmas take the
-stated deficit and degree data as inputs. The placement lemma, the
-construction of these data from bases, and the triangle decomposition
-remain on paper. The full theorem has not been formally verified.
+The resulting parts partition $2n$ occurrences and have total rank
+at least $2n$, so each projects injectively to a basis. The occurrences
+of $B$ assigned to the first part give the desired $G$.
+
+\section*{Formal verification}
+With Lean 4.36.0 and Mathlib v4.36.0,
+\texttt{RotaSmallExcess.rotaSmallExcess} proves Theorem~\ref{thm:main}.
+It counts distinct singleton closures in the input union. For nonloops
+these are exactly the parallel classes. A single starting rank works
+for every matroid and every allowed input. The proof is existential
+and gives no explicit value for that rank.
+
+The declarations \texttt{onePercent} and \texttt{eightBasisPoints}
+use the placement lemma directly with the respective degree ratios
+$0.81$ and $0.96001$. All three proofs use the formalized fractional
+bound and transfer \cite{Traverso}. The earlier exact bound explains
+the last ratio. The declaration \texttt{frequencyCriterion}
+also verifies the implication in Section~\ref{sec:comparison}.
+The audit restates all four conclusions, and the only axioms reported
+are propositional extensionality, classical choice and quotient soundness.
+Run \texttt{python3 scripts/verify.py} in the project to reproduce the
+checks. Comparisons with other proof routes and the illustrative example
+are outside the theorem audit.
 
 \section*{Provenance and review status}
 The Cosecant AI research agent developed the placement lemma, the
 deficit argument and the $1/1250$ route. Subsequent AI-assisted analysis
 combined the placement method with the stronger fractional triangle
 threshold and the matching extension to obtain the $1/100$ and $1/50$
-routes. OpenAI Codex assisted with proof checking, literature comparison
-and preparation of this manuscript. This private draft awaits independent
-human verification and a final priority check.
+routes. OpenAI Codex assisted with proof checking, the paired-slot
+construction, Lean formalization, literature comparison and manuscript
+preparation. This private draft awaits independent human review.
 
 \begin{thebibliography}{10}
-\setlength{\itemsep}{4pt}
+\setlength{\itemsep}{1pt}
 \small
+\bibitem{ABLP} J.~Allsop, C.~Bowtell, T.~Lesgourgues and K.~Petrova.
+Improved bounds on completion of partial Latin squares.
+Preprint (2026). \arxiv{2609.37877}.
 \bibitem{BKLOT} B.~Barber, D.~K\"uhn, A.~Lo, D.~Osthus and A.~Taylor.
 Clique decompositions of multipartite graphs and completion of Latin squares.
 \emph{J. Combin. Theory Ser. A} \textbf{151} (2017), 146--201.
 \doi{10.1016/j.jcta.2017.04.005}. Theorem numbers follow \arxiv{1603.01043v2}.
+\bibitem{BLRT} K.~B\'erczi, S.~Liu, V.~Reis and J.~Tarnawski.
+Weighted equitability and matroid-constrained discrepancy.
+Preprint (2026). \arxiv{2608.13983}.
 \bibitem{GS} D.~Gale and L.~S. Shapley.
 College admissions and the stability of marriage.
 \emph{Amer. Math. Monthly} \textbf{69} (1962), 9--15.
@@ -628,6 +654,12 @@ Rota's basis conjecture for matroids with density close to one.
 \bibitem{MS} R.~Montgomery and L.~Sauermann.
 Asymptotically-tight packing and covering with transversal bases in Rota's
 basis conjecture. Preprint (2025). \arxiv{2508.05601}.
+\bibitem{Traverso} J.~P.~Traverso Gianini.
+Lean formalizations of
+\href{https://github.com/jtraverso/fractional-triangle-decompositions-tripartite/tree/d2331132eac8b9c9c1891ba14162745d567ebfdb}{fractional triangle decompositions}
+and the
+\href{https://github.com/jtraverso/triangle-decompositions-tripartite/tree/fd5c713e00cc03454878cdfc3acd8a7c9b0c19de}{tripartite transfer theorem},
+revisions \texttt{d2331132} and \texttt{fd5c713e} (2026).
 \bibitem{Woodall} D.~R. Woodall.
 An exchange theorem for bases of matroids.
 \emph{J. Combin. Theory Ser. B} \textbf{16} (1974), 227--228.

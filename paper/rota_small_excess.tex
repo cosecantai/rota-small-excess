@@ -1,0 +1,636 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm}
+\usepackage{newtxtext,newtxmath}
+\usepackage[scaled=.92]{helvet}
+\usepackage{microtype,booktabs,fancyhdr,xcolor,enumitem}
+\definecolor{ink}{HTML}{152B3B}
+\definecolor{accent}{HTML}{006A67}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+  pdftitle={Rota's Basis Conjecture with Few Extra Parallel Classes},
+  pdfsubject={Private working paper in combinatorics}]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\textsf{doi:#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{\textsf{arXiv:#1}}}
+\newcommand{\Nzero}{N_0(\delta)}
+\newcommand{\set}[1]{\{#1\}}
+\newcommand{\T}{\mathcal{T}}
+\setlist{nosep,leftmargin=*}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Rota's basis conjecture with few extra parallel classes}
+\fancyhead[R]{\small\sffamily\color{accent}Cosecant AI}
+\fancyfoot[L]{\footnotesize\sffamily Private working paper \enspace\textbullet\enspace 22 December 2026}
+\fancyfoot[R]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\fancypagestyle{first}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\raggedbottom
+\setlength{\emergencystretch}{1em}
+\begin{document}
+\thispagestyle{first}
+\noindent{\color{accent}\sffamily\bfseries Cosecant AI\hfill COMBINATORICS}\par
+\vspace{3pt}\hrule height .6pt
+\vspace{18pt}
+\noindent{\color{ink}\LARGE\bfseries Rota's Basis Conjecture with Few Extra Parallel Classes\par}
+\vspace{13pt}
+\noindent\textbf{Abstract.}
+For all sufficiently large $n$, we prove that any $n$ bases of a rank-$n$
+matroid can be permuted as rows of a square with every column a basis,
+provided that their union meets at most $1.02n$ parallel classes.
+The bases may overlap, and each occurrence is used once. We first show that
+any $\lfloor n/16\rfloor$ classes can be placed with their prescribed row
+multiplicities, while retaining a compatible choice of target column bases.
+A weighted basis exchange and a list edge colouring give this placement.
+Ordering the classes by frequency then allows us to place further classes
+by matchings and to complete the grid by a dense triangle decomposition.
+We also give a proof at $1.0008n$ using an earlier decomposition threshold.
+
+\section{The result}
+Rota's basis conjecture \cite{HR} asks whether $n$ given bases
+$B_1,\ldots,B_n$ of a rank-$n$ matroid can always be arranged as the
+rows of an $n\times n$ array whose columns are also bases.
+The $B_i$ may repeat. Each occurrence belongs to a particular row and
+must appear exactly once in that row. Call a solution a \emph{basis grid}.
+
+\begin{theorem}\label{thm:main}
+There exists $n_0$ such that the following holds for every integer $n\ge n_0$.
+Let $B_1,\ldots,B_n$ be bases of a rank-$n$ matroid. If their union meets
+$n+q$ parallel classes and $q\le n/50$, then they admit a basis grid.
+\end{theorem}
+
+Only the finite restriction to the union matters. No loop occurs in a basis.
+Two distinct nonloops are parallel if they form a dependent pair. Replace
+each element by its parallel class, called a \emph{label}. The resulting
+rows are bases of the simplification. Indeed, parallel elements have the
+same rank increment over any set, and each basis contains at most one
+element of each class. Hence a label in row $i$ specifies a unique original
+element there. Restoring these elements to a solution in the simplification
+preserves all column ranks. From now on $B_i$ denotes a row of labels,
+$U=\bigcup_i B_i$, and $q=|U|-n$.
+
+For unrestricted inputs Montgomery and Sauermann \cite{MS} obtained
+$n-o(n)$ disjoint transversal bases. For a ground set of size $n+q$,
+McGuinness \cite{McG} obtained at least $n-q^3$ such bases. Lin
+\cite[Theorem~1.1]{Lin} proved the exact conclusion for all sufficiently
+large $n$ and $q\le 10^{-6}n$. Thus a positive linear allowance was
+already known. Here the new ingredient is a deterministic way to place
+arbitrary exceptional labels, including those appearing only once.
+The numerical improvement concerns the permitted excess $q$, with no
+claim about the first rank at which the bound applies. We compare with
+Lin's stronger frequency criterion in Section~\ref{sec:comparison}.
+
+\paragraph{The obstruction.}
+Write $R_x=\{i:x\in B_i\}$ and $m_x=|R_x|$ for each $x\in U$.
+Suppose we have selected target bases $C_1,\ldots,C_n$ in which $x$
+appears $m_x$ times. To realize these targets it suffices to match,
+for each $x$, the rows $R_x$ to the columns requesting $x$.
+The matchings must avoid using a cell twice. Even if each individual
+matching is trivial, two singletons in the same row might both be
+requested by the same column. The choice of targets matters.
+
+\paragraph{Proof strategy.}
+As in Lin \cite{Lin}, we choose target bases and use a triangle decomposition
+to complete the array. For the first stage Lin reserves columns and uses
+a probabilistic permutation argument. We control a reciprocal weight in
+each column, order its requests in blocks, and colour the requests by
+their input rows. Once the least frequent $\lfloor n/16\rfloor$ labels
+have been placed, every further label is frequent enough for an ordinary
+matching. We choose when to stop by summing deficits in decreasing order.
+The remaining graph can have unequal part sizes, so we also give the
+reduction to equal parts and track individual degrees throughout.
+
+\section{Placing arbitrary exceptional labels}\label{sec:place}
+
+\begin{lemma}[Placement]\label{lem:placement}
+Let $n\ge1$, and fix any set $X\subseteq U$ of size at most $n/16$.
+There exist bases $C_1,\ldots,C_n$ with each $x\in U$ in precisely
+$m_x$ of them, and a partial grid with distinct occupied cells in
+which row $i$ contains precisely $B_i\cap X$ and column $j$ contains
+precisely $C_j\cap X$, each indicated label appearing once.
+\end{lemma}
+
+The freedom to choose the $C_j$ is essential to the argument.
+We first record two elementary facts for finite bipartite graphs.
+
+\begin{lemma}[Rounding]\label{lem:round}
+Suppose edges carry real values in $[0,1]$, with prescribed integer sums
+at the left vertices and integer upper bounds on the sums at the right
+vertices. There is a zero-one assignment satisfying the same constraints.
+\end{lemma}
+\begin{proof}
+Keep just the edges with strictly fractional values. On any cycle increase
+and decrease the values alternately until some value reaches zero or one.
+The cycle is even, so every sum stays fixed. If the remaining graph is
+a nonempty forest, take a longest path in a component with an edge. Both
+ends are on the right, since a left vertex cannot have exactly one
+fractional incident value. At either endpoint even an increase of the
+fractional value to one is allowed, by integrality of the bound and of
+the other values there. The same alternating change along the path
+therefore works. Each step decreases the number of fractional edges.
+\end{proof}
+
+\begin{lemma}[Colouring by preferences]\label{lem:colour}
+Give every vertex a strict order of preference on its incident edges.
+For an edge $e$, let $a(e)$ be the sum, over its two endpoints, of the
+numbers of edges preferred to $e$. If each edge has a finite list of
+at least $1+a(e)$ colours, there is a proper edge colouring from the lists.
+\end{lemma}
+\begin{proof}
+We include the stable matching argument underlying the list colouring
+method of Galvin \cite{Galvin}. Pick a colour and retain temporarily
+only edges listing it. Use deferred acceptance \cite{GS} with the
+induced preferences. Each unmatched left vertex proposes its most
+preferred untried edge, if one remains. The right endpoint keeps the
+better of its current and new proposals, releasing the rejected proposer.
+Each edge is tried at most once. At termination the retained edges are
+a matching. Every other eligible edge has a preferred matching edge at
+an endpoint. If it was rejected, its right endpoint holds a better edge.
+If it was never tried, its left endpoint must be matched to a better edge.
+
+Give the matching the chosen colour, delete those edges from the full
+graph, and strike the colour from all surviving lists. Every edge losing
+a colour also loses at least one preferred incident edge. Thus the list
+condition persists. Choosing a colour in a remaining list at each step
+exhausts the edges, since the set of available colours strictly shrinks.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:placement}]
+\textit{Balancing the bases.}
+Regard each occurrence $(i,x)$ as a separate parallel copy of $x$.
+More explicitly, on the set of occurrences take the rank of a subset
+to be the rank of its projection onto $U$. This satisfies the rank axioms.
+For submodularity use that projection preserves unions and maps an
+intersection into the intersection of the projections. The given rows
+now partition the occurrences into disjoint bases.
+
+We use multiple symmetric exchange \cite{Greene,Woodall}. For disjoint
+bases $A,B$ and any $F\subseteq A$ there is $G\subseteq B$ for which
+$(A\setminus F)\cup G$ and $(B\setminus G)\cup F$ are both bases.
+In particular $|F|=|G|$. A rank proof is included in Appendix~\ref{sec:exchange}.
+
+Call an occurrence of $x\in X$ with $m_x<8$ a \emph{tag}. Put
+$Y=\{x\in X:m_x\ge8\}$. Assign the weight
+\[
+ w(i,x)=
+ \begin{cases}
+   1/\max\{8,m_x\},& x\in X,\\
+   0,& x\notin X.
+ \end{cases}
+\]
+Each label in $X$ contributes at most one in total, strictly less for
+a tagged label. The mean weight $\mu$ per basis in any partition is at
+most $|X|/n\le 1/16$, strictly less if a tag exists.
+
+Choose a partition into $n$ bases minimizing the decreasing list of
+basis weights lexicographically. Such a partition exists by finiteness.
+For every basis $A$ in this partition,
+\begin{equation}\label{eq:balance}
+  w(A)\le 2\mu+1/8\le 1/4 .
+\end{equation}
+Otherwise choose a lightest basis $B$, necessarily different from $A$.
+Accumulate elements of $A$ until the chosen subset $F$ first has weight
+above $w(B)$. Then
+$w(B)<w(F)\le w(B)+1/8$. Exchange $F$ with a subset $G$ of $B$.
+The weight of $A$ strictly decreases because $w(G)\le w(B)<w(F)$.
+The new weight of $B$ is at most $2w(B)+1/8<w(A)$. Both new weights
+are below the former weight of $A$, contradicting minimality. If any tag
+exists the upper bound in \eqref{eq:balance} is strict at $1/4$.
+Consequently there is at most one tag in each basis.
+
+\medskip
+\noindent\textit{Reserving one first edge per column.}
+Index these bases by columns. Join each $x\in Y$ to the $m_x$ columns
+containing it. Placing value $1/m_x$ on each of these edges gives sum
+one at $x$ and sum at most $1/4$ at each column. Apply Lemma~\ref{lem:round}
+with upper bound one at each column. This selects a representative
+column for each $x\in Y$, all distinct.
+
+Move each tag in a representative column to a different untagged,
+nonrepresentative column, using a distinct destination each time.
+If $s=|X\setminus Y|$ and $\ell=|Y|$, there are at least
+$n-7s-\ell\ge\ell$ possible destinations, since $7s+2\ell\le7|X|\le n$.
+Exchange each such tag for a single occurrence from its destination by
+symmetric exchange. The column pairs are disjoint. The source keeps
+its representative label and receives weight at most $1/8$ for the tag.
+The destination gains no label of $Y$. It follows that after projecting
+the resulting bases to label sets $C_j$ we have
+\begin{equation}\label{eq:load}
+  L_j=\sum_{x\in C_j\cap Y}\frac{1}{m_x}\le\frac14
+  \qquad (1\le j\le n).
+\end{equation}
+Indeed the source's total weight did not increase and the destination's
+weight from $Y$ did not increase. No column contains two tags, and no
+representative column contains a tag. Each $x$ belongs to exactly $m_x$
+of the $C_j$, since projection is injective on each basis.
+We retain only the target label sets and representatives. We can freely
+reassign the individual copies of a given label to the columns requesting it.
+
+\medskip
+\noindent\textit{Ordering the requests.}
+Form the incidence graph with an edge $xj$ for each $x\in C_j\cap X$.
+At each label $x$ we will number its edges bijectively by slots
+$1,\ldots,m_x$. At each column we will order its edges so that
+\begin{equation}\label{eq:order}
+ \text{position of $xj$ at $j$}\ \le\ \text{slot of $xj$ at $x$}.
+\end{equation}
+For $x\in X\setminus Y$ number the edges arbitrarily. Give the
+representative edge of each $x\in Y$ slot one. Each column has at most
+one tag or representative edge in total. Put that edge first, if present.
+
+For $u=2,4,8,\ldots$ up to $n$, assign the slots in $[u,2u-1]$ still
+needed at each $x\in Y$. If $m=m_x\ge u$, exactly $m-u+1$ of its edges
+are unnumbered and this block needs $s_x=\min\{u,m-u+1\}$ of them.
+Put value $s_x/(m-u+1)$ on each unnumbered edge at $x$.
+This is at most $(2u-1)/m$. For $m\le 2u-1$ the bound is at least one,
+and otherwise the inequality follows from
+\[
+ (2u-1)(m-u+1)-um=(u-1)(m-2u+1)\ge0.
+\]
+By \eqref{eq:load} the total demand at column $j$ is at most
+$(2u-1)L_j\le(2u-1)/4<u/2$. Apply Lemma~\ref{lem:round} with integer
+column capacity $u/2$ and label demands $s_x$. Assign the chosen
+edges at each label to its slots in this block in any order. Subsequent
+blocks use only the remaining edges.
+
+At a column, order the edges after the reserved first edge, if any, by
+increasing block, breaking ties arbitrarily. Through block $u=2^a$ there
+are at most $1+\sum_{i=1}^a2^{i-1}=u$ edges there. Every slot in this
+block is at least $u$, proving \eqref{eq:order} even for a truncated
+last block.
+
+\medskip
+\noindent\textit{Recovering the input rows.}
+A column prefers earlier positions and a label prefers \emph{larger}
+slots. Give edge $xj$ the list $R_x$ of allowed row colours. If its
+slot is $h$, at most $(h-1)+(m_x-h)=m_x-1$ incident edges are preferred
+to it, by \eqref{eq:order}. Thus Lemma~\ref{lem:colour} applies.
+At $x$ the degree equals the list size, so each allowed row is used
+once. At $j$ the colours are distinct. For each edge $xj$ of colour $i$,
+put $x$ in cell $(i,j)$. This realizes all required incidences without a
+collision.
+\end{proof}
+
+\section{Extending the placement and completing the grid}\label{sec:complete}
+
+Order the labels $x_1,\ldots,x_{n+q}$ so that their deficits
+$d_i=n-m_{x_i}$ are nonincreasing. Ties may be broken arbitrarily.
+Counting the $n^2$ occurrences gives
+\begin{equation}\label{eq:sum}
+  \sum_{i=1}^{n+q}d_i=(n+q)n-n^2=qn.
+\end{equation}
+We will use the following elementary matching fact twice.
+A bipartite graph with parts of size $p$ and minimum degree at least
+$p/2$ has a perfect matching. Otherwise a maximum matching leaves a
+vertex uncovered on each side. They are nonadjacent and their neighbours
+are matched. Their degree sum is at least $p$, exceeding the number of
+matched edges. Thus some matched edge can be replaced by two edges to the
+uncovered vertices, a contradiction.
+
+\begin{lemma}[Extension]\label{lem:extension}
+If $q\le n/50$, the conclusion of Lemma~\ref{lem:placement} holds for
+$X=\{x_1,\ldots,x_k\}$ whenever $0\le k\le 4n/25$.
+\end{lemma}
+\begin{proof}
+Use Lemma~\ref{lem:placement} for the first $\min\{k,\lfloor n/16\rfloor\}$
+labels and fix the resulting target bases for the rest of the proof.
+If $k>\lfloor n/16\rfloor$, every subsequent label $x$ satisfies
+\[
+ n-m_x\le d_{\lfloor n/16\rfloor+1}
+ \le\frac{qn}{\lfloor n/16\rfloor+1}\le16q\le \frac{8n}{25},
+\]
+using \eqref{eq:sum}. For each such label up to $x_k$, form a bipartite
+graph on its $m_x$ input rows and its $m_x$ requesting columns,
+joining a row to a column whenever their cell is vacant.
+Every earlier label occupies at most one cell in each row and at most
+one in each column. The minimum degree is therefore at least
+$m_x-4n/25>m_x/2$, since $m_x\ge17n/25$.
+A perfect matching places all copies of $x$ while preserving the targets.
+Iterate to $x_k$.
+\end{proof}
+
+\subsection{The external decomposition input}
+
+A tripartite graph is \emph{locally balanced} if at each vertex the two
+degrees into the other parts agree. Write $\widehat\delta(G)$ for the
+minimum of these individual degrees. Let $\T(\delta)$ denote the following
+assertion for a fixed $\delta$. There exists $\Nzero$ such that a simple,
+locally balanced tripartite graph with three parts of size $N\ge\Nzero$
+and $\widehat\delta(G)\ge(1-\delta)N$ has an edge partition into triangles.
+
+\begin{proposition}\label{prop:external}
+For $0<\delta<1/5$, the assertion $\T(\delta)$ follows from
+He and Cheng \cite[Theorem~1.1]{HC} and Barber, K\"uhn, Lo, Osthus
+and Taylor \cite[Corollary~1.6]{BKLOT}. For $0<\delta<1/25$ it also
+follows directly from \cite[Theorem~1.2(i)]{BKLOT}.
+\end{proposition}
+\begin{proof}
+For three parts the divisibility hypothesis in both references is exactly
+local balance. He and Cheng give a fractional triangle decomposition at
+partite minimum degree at least $4N/5$. Hence the asymptotic fractional
+threshold $\widehat\delta^*_{K_3}$ of \cite{BKLOT} is at most $4/5$.
+Their Corollary~1.6 with $\varepsilon=1/5-\delta>0$ then supplies an
+exact decomposition. For the second assertion take
+$\varepsilon=1/25-\delta>0$ in the bound $(24/25+\varepsilon)N$ of their
+Theorem~1.2(i).
+\end{proof}
+
+The graph below can have missing row--label and column--label incidences
+unrelated to any already filled cell. This is why we invoke the theorem
+for all locally balanced graphs, beyond the case of partial Latin squares.
+
+\subsection{An explicit frequency test}
+
+\begin{proposition}\label{prop:test}
+Suppose $0<\delta<1/5$ and $\T(\delta)$ holds with $\Nzero\ge 1$.
+Suppose also that a partial grid as in Lemma~\ref{lem:placement} has been
+obtained for the first $k=q+t$ labels with an integer $t\ge0$.
+Set $N=n-t$. If
+\begin{equation}\label{eq:test}
+ N\ge\Nzero,\qquad k\le\delta N,\qquad d_{k+1}+t\le\delta N,
+\end{equation}
+then the partial grid extends to a basis grid with the same column targets.
+\end{proposition}
+\begin{proof}
+There are $n+q-k=N$ labels still to place. Use three disjoint vertex
+sets indexing all $n$ rows, all $n$ columns, and these $N$ labels.
+An edge from a row to a column denotes a vacant cell. Join an unplaced
+label to each input row containing it and each target column requesting it.
+The graph is simple and locally balanced. For $X=\{x_1,\ldots,x_k\}$ the
+two opposite degrees at a row $i$ are both $n-|B_i\cap X|$, and at a
+column $j$ both $n-|C_j\cap X|$. The two degrees at label $x$ are both
+$m_x$, by construction of the targets.
+
+Choose $t$ rows and $t$ columns for elimination, in any order.
+At each vertex to be eliminated, find a perfect matching between its two
+current neighbour sets, using current edges. Each matching edge makes
+a triangle with the vertex. Delete the edges of these triangles and
+discard the vertex, which is now isolated. A surviving vertex in the
+same part loses no incident edge. Every other survivor loses either one
+edge to each of the opposite parts or none. In particular local balance
+persists.
+
+To justify the matchings inductively, suppose $a$ rows and $c$ columns
+have been eliminated successfully, where $0\le a,c\le t$. The loss
+rule gives the following bounds on each remaining degree into an
+opposite part.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Vertex & Current lower bound & Uniform lower bound\\
+\midrule
+Row & $n-k-c$ & $N-k$\\
+Column & $n-k-a$ & $N-k$\\
+Label & $n-d_{k+1}-a-c$ & $N-(d_{k+1}+t)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All three bounds are at least $(1-\delta)N$ by \eqref{eq:test}.
+For the next vertex, its two neighbour sets have equal size
+$p\ge(1-\delta)N$. Each part has size at most $n$, so each vertex
+misses at most
+\[
+ n-(1-\delta)N=t+\delta N\le2\delta N\le p/2
+\]
+vertices of an opposite part. The first inequality uses $t\le k\le\delta N$
+and the second uses $4\delta\le1-\delta$. The graph between the two
+neighbour sets therefore has minimum degree at least $p/2$ on both
+sides. The matching fact above applies.
+
+After the eliminations all parts have size $N$ and the degree bounds
+permit $\T(\delta)$. Combine the resulting triangles with the ones
+already removed. For each triangle $(i,j,x)$ place $x$ in cell $(i,j)$.
+The three kinds of edges ensure respectively that each vacancy is filled
+once, that each unused row occurrence is used once, and that each
+remaining column request is met once. The resulting columns equal the
+chosen bases.
+\end{proof}
+
+\section{Choosing the cutoff}\label{sec:cutoff}
+
+We want to place enough labels to make the residual labels frequent,
+but each label placed beyond the first $q$ also costs a row and a column
+in the elimination step. The sum in \eqref{eq:sum} controls this tradeoff.
+
+\begin{lemma}\label{lem:cutoff}
+Let $\alpha=q/n$, let $0<\delta<1/5$, and choose a real number $b$ with
+\begin{equation}\label{eq:b}
+ \alpha\le b,\qquad b\le\delta(1-b),\qquad
+ \alpha\le \delta b-\frac{1+\delta}{2}(b-\alpha)^2.
+\end{equation}
+Then for some integer $q\le k\le\lfloor bn\rfloor$, putting
+$t=k-q$ and $N=n-t$ gives $k\le\delta N$ and $d_{k+1}+t\le\delta N$.
+\end{lemma}
+\begin{proof}
+For any such $k$, we have $N\ge(1-b)n$, so $k\le bn\le\delta N$.
+If the second bound always fails, then
+\[
+ d_{q+t+1}>\delta n-(1+\delta)t
+ \qquad(0\le t\le\lfloor bn\rfloor-q,\quad t\ \text{integral}).
+\]
+In particular the first $q$ deficits exceed $\delta n$ as well.
+The function $f(u)=\delta n-(1+\delta)u$ is decreasing and nonnegative
+on $[0,bn-q]$ since $(1+\delta)b\le\delta$. Each integer left-endpoint
+value dominates the integral over the interval extending at most one
+unit to its right, including any final partial interval. Consequently
+\[
+ qn>q\delta n+\int_0^{bn-q} f(u)\,du
+     =\delta b n^2-\frac{1+\delta}{2}(bn-q)^2 .
+\]
+Strictness follows already from $t=0$, even when $bn=q$ or $q=0$.
+Dividing by $n^2$ contradicts \eqref{eq:b}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Take $b=4/25$ and $\delta=199/1000$. Then $b<\delta(1-b)$.
+For fixed $b$ and $\delta$ satisfying this condition, the function
+\[
+ F(\alpha)=\delta b-\frac{1+\delta}{2}(b-\alpha)^2-\alpha
+\]
+is decreasing on $[0,b]$, since $F'(\alpha)=(1+\delta)(b-\alpha)-1<0$.
+At $\alpha=1/50$ its value is $449/5000000>0$.
+Thus Lemma~\ref{lem:cutoff} gives an admissible $k$. Use Lemma~\ref{lem:extension}
+to place the first $k$ labels. For $n\ge2\Nzero$ the remaining size
+$N\ge(1-b)n$ exceeds $\Nzero$. Now Propositions~\ref{prop:external} and~\ref{prop:test}
+complete the proof with minimum partite degree at least $0.801N$.
+\end{proof}
+
+\begin{corollary}\label{cor:one}
+For all sufficiently large $n$, if $q\le n/100$, the given bases admit
+a basis grid using the placement lemma alone for the exceptional labels.
+\end{corollary}
+\begin{proof}
+With $b=1/16$ and $\delta=19/100$, we again have $b<\delta(1-b)$
+and now $F(1/100)=7521/32000000>0$. Apply Lemma~\ref{lem:cutoff} as
+before, using Lemma~\ref{lem:placement} directly. The final degree bound
+is $0.81N$.
+\end{proof}
+
+\begin{corollary}\label{cor:earlier}
+For all sufficiently large $n$, if $q\le n/1250$, the given bases admit
+a basis grid. The earlier exact decomposition theorem of \cite{BKLOT}
+suffices as the dense graph input.
+\end{corollary}
+\begin{proof}
+Choose $\delta=3999/100000<1/25$.
+For $0\le\alpha\le1/1250$, put $T=(\delta n-q)/(1+\delta)$.
+For each integer $0\le t\le T$, the choice $k=q+t$ satisfies
+$k\le\delta(n-t)<n/16$. Thus Lemma~\ref{lem:placement} applies.
+If all these $t$ failed $d_{q+t+1}+t\le\delta(n-t)$, the same
+left-endpoint sum as in Lemma~\ref{lem:cutoff} would give
+\[
+ qn>q\delta n+\int_0^T\big(\delta n-(1+\delta)u\big)\,du
+      =q\delta n+\frac{\delta^2 n^2-q^2}{2(1+\delta)} .
+\]
+Here the integrand ends at $q\ge0$. Rearrangement yields
+$\alpha^2+2\alpha>\delta^2(1+2\alpha)$. Yet
+$\delta^2(1+2\alpha)-2\alpha-\alpha^2$ decreases on the stated range
+and equals $3496313/3125000000000>0$ at its right endpoint.
+Use the successful $t$ in Proposition~\ref{prop:test}, with the second part of
+Proposition~\ref{prop:external} and $n\ge2\Nzero$.
+\end{proof}
+
+\section{Comparison of hypotheses}\label{sec:comparison}
+
+Lin \cite[Theorem~1.2]{Lin} assumes that at most $10^{-4}n$ labels
+appear in fewer than $0.99n$ rows. Let $h$ be the number of such labels.
+Under this hypothesis, counting occurrences of all the other labels gives
+\[
+ (n+q-h)\,0.99n\le n^2,\qquad
+ q/n\le 1/0.99-1+10^{-4}<0.010203 .
+\]
+So Theorem~\ref{thm:main} applies directly. In fact the frequency test in
+Proposition~\ref{prop:test} covers this case even with the earlier decomposition
+theorem. Take $k=\max\{q,h\}$ and $t=k-q$. Since $t\le10^{-4}n$
+and $d_{k+1}\le0.01n$, both $k$ and $d_{k+1}+t$ are below
+$0.03999(n-t)$. Also $k\le n/16$, so Lemma~\ref{lem:placement} applies.
+
+\begin{example}\label{ex:separate}
+For large multiples $n$ of $2500$, let $q=n/1250$. Start with $n$
+labels and split $q$ additional labels into equal halves $P,Q$. In each
+row omit $q/2$ of the original labels, shifting the omitted block one
+step cyclically at each new row. Insert $P$ in the odd rows and $Q$ in
+the even rows. These are bases of the uniform rank-$n$ matroid on
+$n+q$ labels. Each additional label occurs $n/2$ times, so there are
+more than $10^{-4}n$ infrequent labels. This separates the two
+hypotheses even at the bound in Corollary~\ref{cor:earlier}. The uniform
+matroid itself is easy by bipartite edge colouring.
+\end{example}
+
+The factor $20{,}000$ between $1/50$ and the coefficient in
+\cite[Theorem~1.1]{Lin} compares two stated sufficient conditions.
+It does not measure the limits of either proof method. For instance,
+changing the frequent-label threshold in Lin's proof to $0.97n$
+already permits $q\le 3\cdot10^{-6}n$. Indeed the deficit sum then
+leaves at most $10^{-4}n$ labels below the threshold. The estimates
+of \cite[Sections~2--3]{Lin} for their placement need only this count
+and the inclusion of all multiplicities below $100$ among those labels.
+With $h'$ denoting the new count, the residual part sizes are
+$n,n,n+q-h'$. Reducing to the smallest size requires at most
+$2\cdot10^{-4}n$ vertex removals in total. Throughout, all parts have
+size at most $1.000003n$ and every opposite degree is at least
+$0.9698n$. The neighbour sets at each removal have more than twice as
+many vertices as the maximum number of missing neighbours in an opposite
+part, so the same matching argument works. The final degree exceeds
+$0.965$ times the common part size, enough for \cite[Theorem~1.2(i)]{BKLOT}.
+Our placement lemma instead handles an arbitrary specified set of up to
+$\lfloor n/16\rfloor$ labels with no frequency restriction at all.
+
+\appendix
+\section{Multiple symmetric exchange}\label{sec:exchange}
+
+For completeness, a short rank argument gives the exchange used in
+Lemma~\ref{lem:placement}. First suppose that two matroid ranks $r_1,r_2$
+on $V$ satisfy $r_1(S)+r_2(S)\ge|S|$ for every $S\subseteq V$.
+Then $V$ partitions into two sets independent for the respective ranks.
+Induct on $|V|$, the empty case being immediate.
+If a nonempty proper set $W$ attains equality, partition $W$ by induction.
+Each part attains its respective rank on $W$. On $V\setminus W$ contract
+$W$ in both matroids. The needed inequality follows by subtracting
+equality on $W$ from the inequality on $W\cup S$, since each contracted
+rank is $r_i(W\cup S)-r_i(W)$. A set independent in the contraction
+extends any basis of $W$ independently, so the two partitions combine.
+If no such $W$ exists, choose any $e\in V$. The singleton inequality
+makes $e$ a nonloop of at least one matroid. Contract $e$ in that
+matroid and delete it in the other. On each nonempty remaining subset
+the rank sum falls by at most one and had integral slack at least one.
+Induction and restoration of $e$ to the contracting part finish the proof.
+
+Now let $A,B$ be disjoint bases in a matroid of rank function $r$.
+For $F\subseteq A$, use on $B$ the two ranks obtained by contracting
+$A\setminus F$ and $F$, respectively. On $S\subseteq B$ their sum is
+\[
+ r((A\setminus F)\cup S)+r(F\cup S)-|A|
+ \ \ge\ r(A\cup S)+r(S)-|A|=|S|
+\]
+by submodularity. Partition $B$ accordingly, calling the first part $G$.
+The two sets $(A\setminus F)\cup G$ and $(B\setminus G)\cup F$ are
+independent. Their combined size is $2|A|$, so both are bases.
+
+\section*{Formal verification of selected steps}
+The accompanying Lean 4 project \texttt{RotaSmallExcess} proves the
+$2\%$ cutoff in Lemma~\ref{lem:cutoff} by integer summation
+(\texttt{twoPercentCutoff}), the tail estimate and the matching step
+for one further label. It also proves the matching criterion used
+during vertex removal at the $2\%$ parameters. These lemmas take the
+stated deficit and degree data as inputs. The placement lemma, the
+construction of these data from bases, and the triangle decomposition
+remain on paper. The full theorem has not been formally verified.
+
+\section*{Provenance and review status}
+The Cosecant AI research agent developed the placement lemma, the
+deficit argument and the $1/1250$ route. Subsequent AI-assisted analysis
+combined the placement method with the stronger fractional triangle
+threshold and the matching extension to obtain the $1/100$ and $1/50$
+routes. OpenAI Codex assisted with proof checking, literature comparison
+and preparation of this manuscript. This private draft awaits independent
+human verification and a final priority check.
+
+\begin{thebibliography}{10}
+\setlength{\itemsep}{4pt}
+\small
+\bibitem{BKLOT} B.~Barber, D.~K\"uhn, A.~Lo, D.~Osthus and A.~Taylor.
+Clique decompositions of multipartite graphs and completion of Latin squares.
+\emph{J. Combin. Theory Ser. A} \textbf{151} (2017), 146--201.
+\doi{10.1016/j.jcta.2017.04.005}. Theorem numbers follow \arxiv{1603.01043v2}.
+\bibitem{GS} D.~Gale and L.~S. Shapley.
+College admissions and the stability of marriage.
+\emph{Amer. Math. Monthly} \textbf{69} (1962), 9--15.
+\doi{10.1080/00029890.1962.11989827}.
+\bibitem{Galvin} F.~Galvin.
+The list chromatic index of a bipartite multigraph.
+\emph{J. Combin. Theory Ser. B} \textbf{63} (1995), 153--158.
+\doi{10.1006/jctb.1995.1011}.
+\bibitem{Greene} C.~Greene.
+A multiple exchange property for bases.
+\emph{Proc. Amer. Math. Soc.} \textbf{39} (1973), 45--50.
+\doi{10.1090/S0002-9939-1973-0311494-8}.
+\bibitem{HC} H.~He and G.~Cheng.
+Fractional triangle decompositions at partite minimum degree $4n/5$.
+Preprint (2026). \arxiv{2609.31758v1}.
+\bibitem{HR} R.~Huang and G.-C.~Rota.
+On the relations of various conjectures on Latin squares and straightening
+coefficients. \emph{Discrete Math.} \textbf{128} (1994), 225--236.
+\doi{10.1016/0012-365X(94)90114-7}.
+\bibitem{Lin} Y.-C.~Lin.
+Rota's basis conjecture with a linear bound on the excess of parallel classes.
+Preprint (2026). \href{https://hexagonmath.org/2612.01761v1}{\textsf{Hexagon 2612.01761v1}}.
+\bibitem{McG} S.~McGuinness.
+Rota's basis conjecture for matroids with density close to one.
+\emph{Adv. Appl. Math.} \textbf{152} (2024), 102593.
+\doi{10.1016/j.aam.2023.102593}.
+\bibitem{MS} R.~Montgomery and L.~Sauermann.
+Asymptotically-tight packing and covering with transversal bases in Rota's
+basis conjecture. Preprint (2025). \arxiv{2508.05601}.
+\bibitem{Woodall} D.~R. Woodall.
+An exchange theorem for bases of matroids.
+\emph{J. Combin. Theory Ser. B} \textbf{16} (1974), 227--228.
+\doi{10.1016/0095-8956(74)90067-7}.
+\end{thebibliography}
+\end{document}

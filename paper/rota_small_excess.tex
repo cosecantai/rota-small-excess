@@ -1,15 +1,11 @@
-\documentclass[11pt,letterpaper]{article}
-\usepackage[margin=1in,headheight=15pt]{geometry}
+\documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
-\usepackage{amsmath,amsthm}
-\usepackage{newtxtext,newtxmath}
-\usepackage[scaled=.92]{helvet}
-\usepackage{microtype,booktabs,fancyhdr,xcolor,enumitem}
-\definecolor{ink}{HTML}{152B3B}
-\definecolor{accent}{HTML}{006A67}
-\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
-  pdftitle={Rota's Basis Conjecture with Few Extra Parallel Classes},
-  pdfsubject={Private working paper in combinatorics}]{hyperref}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{microtype,booktabs,array,enumitem}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdftitle={Rota's Basis Conjecture with Few Extra Parallel Classes},pdfsubject={Private working paper in combinatorics}}
 
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
@@ -17,30 +13,23 @@
 \newtheorem{corollary}[theorem]{Corollary}
 \theoremstyle{definition}
 \newtheorem{example}[theorem]{Example}
-\newcommand{\doi}[1]{\href{https://doi.org/#1}{\textsf{doi:#1}}}
-\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{\textsf{arXiv:#1}}}
+\numberwithin{equation}{section}
+
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
 \newcommand{\Nzero}{N_0(\delta)}
 \newcommand{\set}[1]{\{#1\}}
 \newcommand{\T}{\mathcal{T}}
 \setlist{nosep,leftmargin=*}
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\small\sffamily\color{ink}Rota's basis conjecture with few extra parallel classes}
-\fancyhead[R]{\small\sffamily\color{accent}Cosecant AI}
-\fancyfoot[L]{\footnotesize\sffamily Private working paper \enspace\textbullet\enspace 22 December 2026}
-\fancyfoot[R]{\small\sffamily\thepage}
-\renewcommand{\headrulewidth}{.3pt}
-\fancypagestyle{first}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
-\raggedbottom
-\setlength{\emergencystretch}{1em}
+\emergencystretch=1.5em
+
+\title[Rota's basis conjecture with few extra parallel classes]{Rota's Basis Conjecture with Few Extra Parallel Classes}
+\date{22 December 2026. Private working paper}
+\subjclass[2020]{05B35, 05C70, 05C15}
+\keywords{Rota's basis conjecture, parallel classes, list edge colouring, triangle decomposition}
+
 \begin{document}
-\thispagestyle{first}
-\noindent{\color{accent}\sffamily\bfseries Cosecant AI\hfill COMBINATORICS}\par
-\vspace{3pt}\hrule height .6pt
-\vspace{18pt}
-\noindent{\color{ink}\LARGE\bfseries Rota's Basis Conjecture with Few Extra Parallel Classes\par}
-\vspace{13pt}
-\noindent\textbf{Abstract.}
+\begin{abstract}
 For all sufficiently large $n$, we prove that any $n$ bases of a rank-$n$
 matroid can be permuted as rows of a square with every column a basis,
 provided that their union meets at most $1.02n$ parallel classes.
@@ -53,8 +42,10 @@ by matchings and to complete the grid by a dense triangle decomposition.
 Two placement-only versions work at $1.01n$ and $1.0008n$ with different
 degree requirements. The main theorem and both versions are formalized
 in Lean 4, including the graph decomposition input.
+\end{abstract}
+\maketitle
 
-\section{The result}
+\section{Introduction}
 Rota's basis conjecture \cite{HR} asks whether $n$ given bases
 $B_1,\ldots,B_n$ of a rank-$n$ matroid can always be arranged as the
 rows of an $n\times n$ array whose columns are also bases.
@@ -88,7 +79,7 @@ The numerical improvement concerns the permitted excess $q$, with no
 claim about the first rank at which the bound applies. We compare with
 Lin's stronger frequency criterion in Section~\ref{sec:comparison}.
 
-\paragraph{The obstruction.}
+\paragraph*{The obstruction.}
 Write $R_x=\{i:x\in B_i\}$ and $m_x=|R_x|$ for each $x\in U$.
 Suppose we have selected target bases $C_1,\ldots,C_n$ in which $x$
 appears $m_x$ times. To realize these targets it suffices to match,
@@ -97,7 +88,7 @@ The matchings must avoid using a cell twice. Even if each individual
 matching is trivial, two singletons in the same row might both be
 requested by the same column. The choice of targets matters.
 
-\paragraph{Proof strategy.}
+\paragraph*{Proof strategy.}
 Lin \cite{Lin} chooses column bases, balances reciprocal weights using
 weighted equitability \cite[Theorem~1]{BLRT}, and completes the array
 by a triangle decomposition. We share these ideas. For the infrequent
@@ -612,6 +603,7 @@ routes. OpenAI Codex assisted with proof checking, the paired-slot
 construction, Lean formalization, literature comparison and manuscript
 preparation. This private draft awaits independent human review.
 
+\clearpage
 \begin{thebibliography}{10}
 \setlength{\itemsep}{1pt}
 \small
@@ -646,7 +638,7 @@ coefficients. \emph{Discrete Math.} \textbf{128} (1994), 225--236.
 \doi{10.1016/0012-365X(94)90114-7}.
 \bibitem{Lin} Y.-C.~Lin.
 Rota's basis conjecture with a linear bound on the excess of parallel classes.
-Preprint (2026). \href{https://hexagonmath.org/2612.01761v1}{\textsf{Hexagon 2612.01761v1}}.
+Preprint (2026). \href{https://hexagonmath.org/2612.01761v1}{Hexagon 2612.01761v1}.
 \bibitem{McG} S.~McGuinness.
 Rota's basis conjecture for matroids with density close to one.
 \emph{Adv. Appl. Math.} \textbf{152} (2024), 102593.

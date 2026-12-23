@@ -1,12 +1,23 @@
 # Rota’s Basis Conjecture with Few Extra Parallel Classes
 
-**Cosecant AI · Private manuscript revision after v0.1.0 · 22 December 2026**
+**A 2% allowance for extra parallel classes in sufficiently large rank, formally verified in Lean 4.**
 
-[Read the PDF](paper/rota_small_excess.pdf) · [LaTeX](paper/rota_small_excess.tex) · [Proof review](REVIEW.md) · [Novelty review](NOVELTY.md) · [Lean](RotaSmallExcess/Full.lean) · [Check results](VERIFICATION.md)
+Let $n$ bases of a rank-$n$ matroid meet at most $1.02n$ parallel classes in total. For all sufficiently large $n$, the bases can be permuted within their rows so that every column is a basis. Each occurrence is used exactly once. The proof gives no explicit starting rank.
 
-For sufficiently large rank n, the manuscript gives a full basis grid when the n prescribed bases together meet at most 1.02n parallel classes. Each occurrence stays in its input row. There is no explicit minimum rank.
+[Lin](https://hexagonmath.org/pdf/2612.01761v1) proved an earlier linear bound. The 2% result uses paired slots to place exceptional classes, extends the placement by matchings and fills the remaining cells using a triangle decomposition.
 
-The Cosecant study supplied the exceptional-label placement method and the 0.08% route. Subsequent work combined it with a stronger fractional triangle theorem and matchings for frequent labels. The paper distinguishes the 2%, 1% and 0.08% routes. The separate tiny all-ranks bound is outside this manuscript.
+| Resource | Link |
+|---|---|
+| Paper | [Read the PDF](paper/rota_small_excess.pdf) · [LaTeX source](paper/rota_small_excess.tex) |
+| Theorem 1.1 · 2% excess | [`RotaSmallExcess.rotaSmallExcess`](RotaSmallExcess/Full.lean#L64) |
+| Corollary 4.2 · 1% excess | [`RotaSmallExcess.onePercent`](RotaSmallExcess/Full.lean#L75) |
+| Corollary 4.3 · 0.08% excess | [`RotaSmallExcess.eightBasisPoints`](RotaSmallExcess/Full.lean#L86) |
+| Section 5 · Frequency condition | [`RotaSmallExcess.frequencyCriterion`](RotaSmallExcess/Full.lean#L97) |
+| Verification | [Lean audit](Audit.lean) · [Build and kernel checks](VERIFICATION.md) |
+| Review | [Proof review](REVIEW.md) · [Prior work and novelty](NOVELTY.md) |
+| Private prerelease | [v0.2.0](https://github.com/cosecantai/rota-small-excess/releases/tag/v0.2.0) · Cosecant AI · 22 December 2026 |
+
+**Related papers** · [Rectangular rainbow bases](https://github.com/cosecantai/rota-rectangular) · [High-girth matroids](https://github.com/cosecantai/rota-high-girth)
 
 ## What is verified
 
@@ -60,7 +71,7 @@ The recorded results are in [VERIFICATION.md](VERIFICATION.md). The audit covers
 ## Review status
 
 - **Done.** Internal review, finite diagnostics, end-to-end Lean verification of Theorem 1.1, both placement-only corollaries and the frequency implication, revised manuscript and PDF, and [literature comparison](NOVELTY.md) dated 22 December 2026.
-- **Current.** Private `manuscript-review` branch based on verified commit `3995924`. The 2% result extends a known linear allowance. The paper describes the paired slots and the formalized graph input. The v0.1.0 release is unchanged.
+- **Current.** Private prerelease `v0.2.0` includes the proofs from [`3995924`](https://github.com/cosecantai/rota-small-excess/commit/3995924) and the revised manuscript. The formal proof includes the graph theorem used to complete the grid. The [earlier prerelease](https://github.com/cosecantai/rota-small-excess/releases/tag/v0.1.0) preserves the partial verification.
 - **Remaining.** Review the exceptional-label placement and check that each extension preserves the column targets. Obtain independent human review of the mathematics and priority, then confirm citations, contributors, authorship and distribution terms before submission.
 
 The arguments originated in Cosecant AI research. OpenAI Codex assisted with mathematical review, writing, computation and Lean proofs. The paper describes the provenance in more detail. This repository and paper remain private. The third-party proofs in `vendor/` retain their own licenses.

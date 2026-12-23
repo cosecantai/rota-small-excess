@@ -1,8 +1,8 @@
 # Rota’s Basis Conjecture with Few Extra Parallel Classes
 
-**Cosecant AI · Private working paper · v0.1.0 · 22 December 2026**
+**Cosecant AI · Private Lean development · paper v0.1.0 · 22 December 2026**
 
-[Read the PDF](paper/rota_small_excess.pdf) · [LaTeX](paper/rota_small_excess.tex) · [Proof review](REVIEW.md) · [Lean](RotaSmallExcess/Main.lean) · [Check results](VERIFICATION.md)
+[Read the PDF](paper/rota_small_excess.pdf) · [LaTeX](paper/rota_small_excess.tex) · [Proof review](REVIEW.md) · [Lean](RotaSmallExcess/Full.lean) · [Check results](VERIFICATION.md)
 
 For sufficiently large rank n, the manuscript gives a full basis grid when the n prescribed bases together meet at most 1.02n parallel classes. Each occurrence stays in its input row. There is no explicit minimum rank.
 
@@ -10,36 +10,57 @@ The Cosecant study supplied the exceptional-label placement method and the 0.08%
 
 ## What is verified
 
-This is a private research draft of a special case of Rota’s basis conjecture. The Lean project verifies selected steps. The full result still requires review of the written argument.
+**Theorem 1.1 is verified end to end.** [`rotaSmallExcess`](RotaSmallExcess/Full.lean) proves the 2% result for all sufficiently large ranks. Its only axioms are Lean’s standard `propext`, `Classical.choice` and `Quot.sound`. The previously released v0.1.0 paper describes the earlier partial formalization.
 
-| Paper | Lean declarations in `RotaSmallExcess` | Coverage |
-|---|---|---|
-| Lemma 3.1 | `tailDeficit`, `extendOneLabel` | Deficit bound from a decreasing sequence and a bijection for one further label given occupied-cell bounds. |
-| Matching argument and Proposition 3.3 | `denseMatching`, `eliminationMatching` | Balanced perfect matchings, including the numerical elimination conditions for the 2% case. |
-| Lemma 4.1 at 2% | `twoPercentCutoff` | Integer cutoff with q ≤ n/50 and both degree inequalities. The argument sums discrete lower bounds directly. |
+The theorem gives a single starting rank N for all matroids on arbitrary ground types. For n ≥ N it takes an arbitrary rank-n matroid M and n input bases. It counts the distinct singleton closures among used elements, which represent parallel classes since a basis contains no loops. The bound is 50 times the count ≤ 51n. It produces an n × n array. Every row lists its input basis without repetition. Every column lists a basis of M without repetition. No explicit minimum rank is computed.
 
-The exchange and list-colouring argument for the initial labels, the construction of the incidence graph, its decomposition and the passage to a full grid remain in the written proof. The 1% and 0.08% alternatives have no separate Lean proof.
+| Step | Lean development |
+|---|---|
+| Simplify labels and lift permutations | [Theorem](RotaSmallExcess/Theorem.lean) proves independence of the labels within each row, passes to a matroid on the classes and restores the original entries. |
+| Multiple symmetric exchange | [Allocation](RotaSmallExcess/Allocation.lean) and [Exchange](RotaSmallExcess/Exchange.lean) prove finite rank allocation and the exchange argument for two possibly overlapping bases. |
+| Placement of arbitrary exceptional labels | [Balance](RotaSmallExcess/Balance.lean), [Placement](RotaSmallExcess/Placement.lean), [Slots](RotaSmallExcess/Slots.lean) and [Colour](RotaSmallExcess/Colour.lean) prove Lemma 2.1, including load balancing, tag transfers, slot assignment, deferred acceptance and list colouring. |
+| Selection and extension | [Main](RotaSmallExcess/Main.lean), [Order](RotaSmallExcess/Order.lean) and [Incidence](RotaSmallExcess/Incidence.lean) sort deficits, prove the 2% cutoff by integer sums and extend the placement one matching at a time with the same targets. |
+| Completion | [Grid](RotaSmallExcess/Grid.lean) and [Triangles](RotaSmallExcess/Triangles.lean) build the residual graph, establish local balance, eliminate surplus rows and columns using matchings, and combine all triangles into a full grid. |
+| Triangle theorem and final statement | [Adapter](RotaSmallExcess/Adapter.lean) constructs a simple tripartite graph on the active vertices and turns its triangle decomposition into incidence counts. [Statements](RotaSmallExcess/Statements.lean) and [Full](RotaSmallExcess/Full.lean) combine the proofs for arbitrary input bases as sets. |
+
+The [vendored libraries](vendor/README.md) supply the graph theorem. The Lean proof uses the stronger fractional result of [Allsop, Bowtell, Lesgourgues and Petrova](https://arxiv.org/abs/2609.37877) and the [Barber et al. transfer](https://arxiv.org/abs/1603.01043), via [Juan Pablo Traverso Gianini’s Lean formalization](https://github.com/jtraverso/triangle-decompositions-tripartite). The [vendored proof](vendor/BKLOT/Thm11.lean) of `BKLOT.cor16_ablp` gives an exact decomposition for sufficiently large graphs with minimum partite degree ratio above 769/1000 − 1/20000 by any fixed positive amount. Choosing the slack to reach 801/1000 supplies the input in [Triangles](RotaSmallExcess/Triangles.lean). There is no assumption of the external theorem in `rotaSmallExcess`. This path bypasses the He–Cheng fractional argument cited in the manuscript.
+
+### Differences from the manuscript
+
+The Lean proof minimizes the sum of squared basis weights. An exchange preserves the sum of the two changed weights and makes both strictly smaller than the larger of their two old weights, which strictly decreases this potential.
+
+Slot assignment uses pairs of slots in place of the dyadic rounding argument. After odd slot d, each exceptional label of frequency m ≥ max(8, 2(d+1)) requests two distinct columns for slots d+1 and d+2. Each has at least m−d remaining columns. Give each request weight 2/m. The total available weight per request is at least one, and the column load bound of 1/4 keeps total incoming weight at most one. Hall gives the two slots in a single matching. For any slot e ≥ 1, the tags and all exceptional labels with m ≥ max(8, 2e) collectively use at most ⌊e/2⌋+1 positions through e in each column. Fewer than e/2 other exceptional labels with m ≥ 8 can occur there, by the same load bound. Hence at most e requests have slot at most e, which suffices for list colouring.
+
+The [rounding lemma](RotaSmallExcess/Rounding.lean) from the paper is also verified separately. It treats each edge as an item to allocate to one endpoint. Allocation at the left endpoint pays for an unselected edge, and allocation at the right pays for a selected edge. The proof then trims the selection to the exact left demands.
+
+The [general frequency test](RotaSmallExcess/FrequencyTest.lean) keeps all existing placements. The [general cutoff](RotaSmallExcess/Cutoff.lean) sums a decreasing affine function at integer endpoints. Its 1% and 0.08% specializations feed the [two placement-only proofs](RotaSmallExcess/Routes.lean), with required graph densities 81% and 96.001% respectively. These prove `onePercent` and `eightBasisPoints` independently of the 2% cutoff. Both use the same formalized transfer theorem. [Frequency](RotaSmallExcess/Frequency.lean) proves the Section 5 implication from the low-frequency count to the 2% hypothesis, applied by `frequencyCriterion`. Literature and novelty claims are outside the formal proof.
 
 An additional [Python diagnostic](paper/check_cutoffs.py) tests 100,077 cutoff cases across the three routes and 90,117 dyadic slot inequalities. The finite tests are a way to find errors. They give no guarantee beyond the tested cases.
 
 ## Reproduce the checks
 
-Use Lean and Mathlib v4.36.0 as pinned, Python 3.10 or newer, and a TeX Live installation with pdfLaTeX and latexmk. From the repository root run the following. The first command retrieves the Mathlib cache.
+With the pinned Lean and Mathlib v4.36.0 and Python 3.10 or newer, run these commands from the repository root. The cache command is for initial setup.
 
 ```sh
 lake exe cache get
-lake build
-lake env lean Audit.lean
+python3 scripts/verify.py
+```
+
+[verify.py](scripts/verify.py) builds the proof, runs [Audit.lean](Audit.lean), rejects unexpected axiom dependencies and rechecks each local module with Lean’s kernel. [Replay.lean](scripts/Replay.lean) loads the library dependencies once and replays the project declarations in import order. This uses the same Lean kernel as the build.
+
+Optional finite diagnostics and PDF generation use Python and TeX Live with pdfLaTeX and latexmk.
+
+```sh
 python3 paper/check_cutoffs.py
 (cd paper && latexmk -pdf -halt-on-error rota_small_excess.tex)
 ```
 
-Compare the reported dependencies and counts with [VERIFICATION.md](VERIFICATION.md). The audit covers all 5 exported theorems in the local Lean code.
+The recorded results are in [VERIFICATION.md](VERIFICATION.md). The audit covers all 84 exported theorems in `RotaSmallExcess/`, plus `BKLOT.cor16_ablp`. The audit file independently states all four final goals without project definitions.
 
 ## Review status
 
-- **Done.** Manuscript, internal proof and literature review, executable diagnostics, partial Lean development and axiom audit.
-- **Current.** Private circulation for review. Independent review should start with the unrestricted placement lemma and then check that the column targets remain fixed during the matching extension.
-- **Remaining.** Verify novelty and every citation against current sources, obtain human mathematical review, and confirm contributors, authorship and distribution terms before any public submission.
+- **Done.** Manuscript, internal proof and literature review, executable diagnostics, full Lean proof of the main result and axiom audit.
+- **Current.** The full proof is on the private development branch. The release remains unchanged. Independent review should start with the unrestricted placement lemma and then check that the column targets remain fixed during the matching extension.
+- **Remaining.** Reconcile the paper with the Lean proof route before a new release, verify novelty and every citation against current sources, obtain human mathematical review, and confirm contributors, authorship and distribution terms before any public submission.
 
-The arguments originated in Cosecant AI research. OpenAI Codex assisted with mathematical review, writing, computation and Lean proofs. The paper describes the provenance in more detail. This repository is private. No public reuse license is granted by this release.
+The arguments originated in Cosecant AI research. OpenAI Codex assisted with mathematical review, writing, computation and Lean proofs. The paper describes the provenance in more detail. This repository and paper remain private. The third-party proofs in `vendor/` retain their own licenses.

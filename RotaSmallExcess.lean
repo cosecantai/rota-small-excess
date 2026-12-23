@@ -1,3 +1,5 @@
 module
 
-public import RotaSmallExcess.Main
+public import RotaSmallExcess.Full
+
+public import RotaSmallExcess.Rounding

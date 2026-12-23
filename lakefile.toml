@@ -13,3 +13,10 @@ rev = "v4.36.0"
 
 [[lean_lib]]
 name = "RotaSmallExcess"
+
+[[lean_lib]]
+name = "Tripartite"
+srcDir = "vendor"
+roots = ["BKLOT", "PartiteFractional", "ErdosPaperI", "LeanPool"]
+globs = ["BKLOT.+", "PartiteFractional.+", "ErdosPaperI.+", "LeanPool.+"]
+leanOptions = { autoImplicit = true, relaxedAutoImplicit = false }
